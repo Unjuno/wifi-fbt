@@ -7,9 +7,10 @@ import time
 from pathlib import Path
 from typing import Sequence
 
+from .calibration import Calibration
 from .events import StateGate, load_observations
 from .motion import ProceduralMotion, scripted_motion
-from .osc import OscTrackerSender, TrackerFrame
+from .osc import OscTrackerSender, TrackerFrame, Vector3
 
 
 def _positive_float(text: str) -> float:
@@ -43,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
         cmd.add_argument("--fps", type=_positive_float, default=30.0)
         cmd.add_argument("--height", type=_positive_float, default=1.70, help="Nominal height in metres")
         cmd.add_argument("--seconds", type=_positive_float, default=None, help="Finite run duration")
+        cmd.add_argument("--offset-x", type=float, default=0.0, help="Manual X translation (m)")
+        cmd.add_argument("--offset-y", type=float, default=0.0, help="Manual Y translation (m)")
+        cmd.add_argument("--offset-z", type=float, default=0.0, help="Manual Z translation (m)")
+        cmd.add_argument("--yaw", type=float, default=0.0, help="Manual yaw rotation (degrees)")
         if name == "demo":
             cmd.add_argument("--motion", choices=("idle", "walk", "squat", "cycle"),
                              default="cycle")
@@ -83,6 +88,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         (observations[-1].t + 0.6) if observations else 7.0
     )
     motion = ProceduralMotion(height_m=args.height)
+    try:
+        calibration = Calibration(
+            offset=Vector3(args.offset_x, args.offset_y, args.offset_z),
+            yaw_degrees=args.yaw,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     sender = OscTrackerSender(args.host, args.port) if args.send else None
     interval = 1.0 / args.fps
     start = time.perf_counter()
@@ -110,7 +122,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     gate.observe(observations[observed])
                     observed += 1
                 state = gate.current(elapsed)
-            frame = motion.sample(elapsed, state)
+            frame = calibration.apply(motion.sample(elapsed, state))
             if sender is not None:
                 sender.send_frame(frame)
             second = int(elapsed)

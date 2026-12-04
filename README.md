@@ -34,3 +34,7 @@ python -m wifi_fbt demo --send --seconds 15 --fps 30 --height 1.70 --host 127.0.
 **Important:** This is not yet a Wi-Fi full-body tracker. Synthetic demos are not evidence of real tracking performance.
 
 License: Apache-2.0. See LICENSE.
+
+## Manual tracking-space adjustment
+
+`--offset-x`, `--offset-y`, `--offset-z` (metres) and `--yaw` (degrees) transform the synthetic world-space tracker poses **before** OSC transmission. Example: `python -m wifi_fbt demo --seconds 7 --yaw 90 --offset-x 0.2` (dry-run). This is **not automatic HMD/VRChat calibration**.

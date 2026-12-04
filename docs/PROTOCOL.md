@@ -43,3 +43,7 @@ The state gate uses confidence >= 0.65, a 150 ms dwell time, and reverts to idle
 - `--height` is nominal model height, not a height measurement.
 - For OSC head alignment, see VRChat's official tracking-space guidance. This project does not yet emit head anchors.
 - Input timestamps currently assume one local monotonic clock; clock synchronization from different machines is future work.
+
+## Manual alignment
+
+The CLI supports `--yaw` (degrees around Unity +Y) and `--offset-x`, `--offset-y`, `--offset-z` (world-space metres). These are applied to all tracker poses just before encoding OSC; automatic head alignment remains unimplemented.
